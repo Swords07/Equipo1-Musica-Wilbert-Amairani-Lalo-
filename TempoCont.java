@@ -1,8 +1,12 @@
+import java.text.Normalizer;
 import java.util.Scanner;
-
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.util.InputMismatchException;
 
 class TempoCont {
-    static Scanner sc = new Scanner(System.in); // Scanner global
+    static Scanner sc = new Scanner(System.in);
+    static final int MAX_CLIENTES = 3; // Máximo de clientes temporales
     static String nombreRegistrado = "";
     static String instrumentoRegistrado = "";
     static String modalidadRegistrada = "";
@@ -11,44 +15,70 @@ class TempoCont {
     static int pagoRegistrado = 0;
     static boolean inscripcionRegistrada = false;
     //variables para el reporte
-    static String instrumento2Registrado = "";
-    static String modalidad2Registrada = "";
-    static String nivel2Registrado = "";
+    static String instrumento2Registrado;
+    static String modalidad2Registrada;
+    static String nivel2Registrado;
     static int cursosRegistrados = 0;
     static double subtotalRegistrado = 0;
     static double descuentoRegistrado = 0;
     static double totalRegistrado = 0;
+    static  int[] claves = new int[MAX_CLIENTES];
+    static  String[] nombres = new String[MAX_CLIENTES];
+    static  String[] ins1 = new String[MAX_CLIENTES];
+    static  String[] mod1 = new String[MAX_CLIENTES];
+    static  String[] nv1 = new String[MAX_CLIENTES];
+    static  String[] ins2 = new String[MAX_CLIENTES];
+    static  String[] mod2 = new String[MAX_CLIENTES];
+    static  String[] nv2 = new String[MAX_CLIENTES];
+    static  String[] trami = new String[MAX_CLIENTES];
+    static  int[] tipoPago = new int[MAX_CLIENTES];
+    static  double[] subCliente = new double[MAX_CLIENTES];
+    static  double[] descCliente = new double[MAX_CLIENTES];
+    static  double[] totalCliente = new double[MAX_CLIENTES];
+    static int[] cursosCliente = new int[MAX_CLIENTES];
+    static int contClientes = 0; // Contador de clientes temporales
+    static int claveCliente = 1; // Clave inicial para clientes
 
     static void mostrarMenu(){
-        System.out.println("TEMPO CONT");
-        System.out.println("1. Registrar cliente");
-        System.out.println("2. ver servicios para tramitar");
+        System.out.println("========== TEMPO CONT ==========");
+        System.out.println("Escriba el número de la opción que desee acceder. Vaya por orden, registre un cliente, solicite servicios e imprima comprobante.");
+        System.out.println("1. Clientes");
+        System.out.println("2. Ver servicios para tramitar");
         System.out.println("3. Imprimir comprobante");
         System.out.println("4. Salir");
     } // Función que sólo muestra el menú
 
+    static boolean soloLetras(String texto){
+        Pattern patron = Pattern.compile("^[\\p{L}\\s]+$");
+        Matcher matcher = patron.matcher(texto);
+        return matcher.matches();
+    } // Función que valida que el texto solo contenga letras
+
     static String registrarCliente(){
-        String nombreCliente = sc.nextLine();
+        String nombreCliente = sc.nextLine().trim();
+        //System.out.println("Nombre: " + nombreCliente); //Confirmar cómo llega el texto a la variable (Debug)
         int largoNombre = nombreCliente.length();
-        //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
-                    
-        while(nombreCliente == "" || largoNombre < 3){
-            if(nombreCliente == ""){
+
+        while(nombreCliente.isEmpty() || largoNombre < 3 || !soloLetras(nombreCliente)){
+            if(nombreCliente.isEmpty()){
                 System.out.println("El campo NO puede estar vacío, intente de nuevo:");
-                nombreCliente = sc.nextLine();
-                largoNombre = nombreCliente.length();
-                //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
             } else if(largoNombre < 3){
                 System.out.println("El campo DEBE tener mínimo 3 letras, intente de nuevo:");
-                nombreCliente = sc.nextLine();
-                largoNombre = nombreCliente.length();
-                //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
+            } else if(!soloLetras(nombreCliente)){
+                System.out.println("El campo SOLO debe contener letras, acentos y espacios, intente de nuevo:");
             }
+            nombreCliente = sc.nextLine().trim();
+            largoNombre = nombreCliente.length();
         }
         return nombreCliente;
     } // Función para registrar al cliente
 
+
     static String leerInstrumento(){
+        System.out.println("Seleccione el curso:");
+        System.out.println("1. Guitarra");
+        System.out.println("2. Piano");
+        System.out.println("3. Batería");
         String instrumento = "";
         while(instrumento == ""){
             int opcionInstrumento = sc.nextInt();
@@ -63,13 +93,16 @@ class TempoCont {
                 instrumento = "Batería";
                 break;
             default:
-                System.out.println("Opción inválida");
+                System.out.println("Opción inválida, intente de nuevo:");
             }
         }
         return instrumento;
     } // Función para seleccionar el instrumento
 
     static String leerModalidad(){
+        System.out.println("Seleccione la modalidad:");
+        System.out.println("1. Presencial");
+        System.out.println("2. Virtual");
         String modalidad = "";
         while(modalidad == ""){
             int opcionModalidad = sc.nextInt();
@@ -81,13 +114,16 @@ class TempoCont {
                     modalidad = "Virtual";
                     break;
                 default:
-                    System.out.println("Opción inválida");
+                    System.out.println("Opción inválida, intente de nuevo:");
             }
         }
         return modalidad;
     } // Función para seleccionar la modalidad
 
     static String leerNivel(){
+        System.out.println("Seleccione el nivel del curso:");
+        System.out.println("1. Principiante");
+        System.out.println("2. Intermedio");
         String nivel = ""; 
         while(nivel == ""){
             int opcionNivel = sc.nextInt();
@@ -99,13 +135,16 @@ class TempoCont {
                     nivel = "Intermedio";
                     break;
                 default:
-                    System.out.println("Opción inválida");
+                    System.out.println("Opción inválida, intente de nuevo:");
             }
         }
         return nivel;
     } // Función para seleccionar el nivel
 
     static String leerTramite(){
+        System.out.println("Seleccione el trámite:");
+        System.out.println("1. Inscripción");
+        System.out.println("2. Renovación");
         String tramite = "";
         while(tramite == ""){
             int opcionTramite = sc.nextInt();
@@ -117,22 +156,74 @@ class TempoCont {
                     tramite = "Renovación";
                     break;
                 default:
-                    System.out.println("Opción inválida");
+                    System.out.println("Opción inválida, intente de nuevo:");
             }
         }
         return tramite;
     } // Función para seleccionar el trámite
+
+    static int leerPago(){
+        System.out.println("Tipo de pago:");
+        System.out.println("1. Pago simple");
+        System.out.println("2. 3 meses por adelantado");
+        System.out.println("3. Pago anual");
+        int opcionPago = 0;
+        while(opcionPago < 1 || opcionPago > 3){
+            opcionPago = sc.nextInt();
+            if(opcionPago < 1 || opcionPago > 3){
+                System.out.println("Opción inválida, intente de nuevo:");
+            }
+        }
+        return opcionPago;
+    } // Función para seleccionar el pago
+
+    static void registrarClientes(int clave, String inst1, String moda1, String nivel1, String inst2, String moda2, String nivel2, String tramm, int pago, double tot, double sub, double desc){
+        claves[contClientes] = clave;
+        ins1[contClientes] = inst1;
+        mod1[contClientes] = moda1;
+        nv1[contClientes] = nivel1;
+        ins2[contClientes] = inst2;
+        mod2[contClientes] = moda2;
+        nv2[contClientes] = nivel2;
+        trami[contClientes] = tramm;
+        tipoPago[contClientes] = pago;
+        totalCliente[contClientes] = tot;
+        subCliente[contClientes] = sub;
+        descCliente[contClientes] = desc;
+        contClientes++;
+    } // Función para registrar los datos del cliente en los arreglos paralelos
+
+    static String quitarAcentos(String texto){
+        String normalizado = Normalizer.normalize(texto, Normalizer.Form.NFD);
+        return normalizado.replaceAll("\\p{M}", "");
+    } // Función para quitar los acentos de cualquier texto que se le pase
+
+    static int buscarPorNombre(String nombreABuscar) {
+        String buscado = quitarAcentos(nombreABuscar.toLowerCase());
+        for (int i = 0; i < nombres.length; i++) {
+            if(nombres[i] == null){
+                break;
+            }
+            String nombre = quitarAcentos(nombres[i].toLowerCase());
+            System.out.println("Comparando: " + nombre + " con " + buscado); // Verificar el texto ya convertido de ambas cadenas (Debug)
+            if (nombre.contains(buscado)) {
+                return i;
+            }
+        }
+        return -1;
+    } // Función para buscar un cliente por nombre
+
     //modulo proceso principal
     static void procesarInscripcion(String instrumento, String modalidad,
     String nivel, String tramite, int opcionPago) {
-    instrumentoRegistrado = instrumento;
-    modalidadRegistrada = modalidad;
-    nivelRegistrado = nivel;
-    tramiteRegistrado = tramite;
-    pagoRegistrado = opcionPago;
-    inscripcionRegistrada = true;
+        instrumentoRegistrado = instrumento;
+        modalidadRegistrada = modalidad;
+        nivelRegistrado = nivel;
+        tramiteRegistrado = tramite;
+        pagoRegistrado = opcionPago;
+        inscripcionRegistrada = true;
+    }
 
-}
      // ----- cálculo: constantes -----
     static final double CUOTA_SEMESTRAL = 800;
     static final double DESC_TRES_MESES = 0.15;
@@ -232,44 +323,32 @@ class TempoCont {
         System.out.println("Demasiados intentos fallidos. Se asignará 1 curso por defecto.");
         return 1; 
     }
-    static void imprimirComprobante() {
-
-    if (nombreRegistrado.length() < 3) {
-        System.out.println("Falta registrar al cliente (opción 1).");
-        return;
-    }
-    if (!inscripcionRegistrada) {
-        System.out.println("Falta tramitar un servicio (opción 2).");
-        return;
-    }
-
-
+    static void imprimirComprobante(int clave) {
         System.out.println("========== COMPROBANTE TEMPO CONT ==========");
-        System.out.println("Cliente: " + nombreRegistrado);
-        System.out.println("Trámite: " + tramiteRegistrado);
-        System.out.println("Curso 1: " + instrumentoRegistrado + " - " + modalidadRegistrada + " - " + nivelRegistrado);    
-        if (cursosRegistrados == 2) {
-            System.out.println("Curso 2: " + instrumento2Registrado + " - " + modalidad2Registrada + " - " + nivel2Registrado);       
+        System.out.println("Cliente: " + nombres[clave - 1]);
+        System.out.println("Trámite: " + trami[clave - 1]);
+        System.out.println("Curso 1: " + ins1[clave - 1] + " - " + mod1[clave - 1] + " - " + nv1[clave - 1]);    
+        if (cursosCliente[clave - 1] == 2) {
+            System.out.println("Curso 2: " + ins2[clave - 1] + " - " + mod2[clave - 1] + " - " + nv2[clave - 1]);       
         }
-        System.out.println("Cantidad: " + cursosRegistrados + " curso(s)");
-        if (pagoRegistrado == 1) {
-            System.out.println("Tipo de pago: Pago simple");
-        } else if (pagoRegistrado == 2) {
-            System.out.println("Tipo de pago: 3 meses por adelantado");
-        } else if (pagoRegistrado == 3) {
-            System.out.println("Tipo de pago: Pago anual");
+        System.out.println("Cantidad: " + cursosCliente[clave - 1] + " curso(s)");
+        System.out.print("Tipo de pago: ");
+        if (tipoPago[clave - 1] == 1) {
+            System.out.println("Pago simple");
+        } else if (tipoPago[clave - 1] == 2) {
+            System.out.println("3 meses por adelantado");
+        } else if (tipoPago[clave - 1] == 3) {
+            System.out.println("Pago anual");
         }
         System.out.println("--------------------------------------------");
-        System.out.println("Subtotal: $" + subtotalRegistrado);
-        System.out.println("Descuento: -$" + descuentoRegistrado);
-        System.out.println("Total: $" + totalRegistrado);
+        System.out.println("Subtotal: $" + subCliente[clave - 1]);
+        System.out.println("Descuento: -$" + descCliente[clave - 1]);
+        System.out.println("Total: $" + totalCliente[clave - 1]);
         System.out.println("============================================");
     }
 	
     public static void main(String[] args) {
         boolean banderaPrincipal = false;
-        String saltoLinea = "";
-        boolean banderaPago = false;
                 // cálculo
         int cursos = 1;
         double mensualidadTotal = 0;
@@ -278,25 +357,81 @@ class TempoCont {
         double descuentoRenov = 0;
         double descuentoTotal = 0;
         double total = 0;
+        int opcion = 0;
         do{
             mostrarMenu();
-            int opcion = sc.nextInt();
+            try{
+                opcion = sc.nextInt();
+            } catch (InputMismatchException e){
+                System.out.println("Error: Ingrese un número entero.");
+            }
             sc.nextLine();
             
             switch(opcion){
                 case 1: // SELECCIONAR OPCIÓN 1
-                    System.out.println("====== REGISTRAR CLIENTE ======");
-                    System.out.println("Ingrese su nombre (Mínimo 3 letras):");
-                    String nombreCliente = registrarCliente();
-                    nombreRegistrado = nombreCliente;
-                    //System.out.println(nombreCliente); Confirmar que se guarda el texto en la variable (Debug)
-                    System.out.println("Éxito!");
+                    if(contClientes >= MAX_CLIENTES){
+                        System.out.println("Se ha alcanzado el límite de clientes registrados ("+MAX_CLIENTES+"). No se puede registrar más clientes.");
+                        break;
+                    }
+                    System.out.println("====== MENÚ CLIENTES ======");
+                    System.out.println("1. Registrar cliente");
+                    System.out.println("2. Buscar clientes");
+                    int subOp = 0;
+                    try{
+                        subOp = sc.nextInt();
+                    } catch (InputMismatchException e){
+                        System.out.println("Error: Ingrese un número entero.");
+                    }
+                    sc.nextLine();
+                    switch(subOp){
+                        case 1:
+                            System.out.println("====== REGISTRAR CLIENTE ======");
+                            if(nombres[contClientes] != null){
+                                System.out.println("ATENCIÓN: YA TIENE UN NOMBRE REGISTRADO SIN NINGÚN TRÁMITE REGISTRADO, SE REEMPLAZARÁ EL NOMBRE POR EL QUE INGRESE.");
+                                System.out.println("NOMBRE REGISTRADO: " + nombreRegistrado);
+                            }
+                            System.out.println("Ingrese su nombre (Mínimo 3 letras):");
+                            String nombreCliente = registrarCliente();
+                            nombreRegistrado = nombreCliente;
+                            nombres[contClientes] = nombreRegistrado; // Registrar de una vez el nombre del cliente en el arreglo paralelo
+                            System.out.println("Éxito!");
+                            //System.out.println(nombreCliente); Confirmar que se guarda el texto en la variable (Debug)
+                            break;
+                        case 2:
+                            String nombreABuscar = "";
+                            System.out.println("====== BUSCAR CLIENTE ======");
+                            System.out.println("Ingrese el nombre del cliente a buscar (no se toma en cuenta las mayúsculas ni acentos):");
+                            nombreABuscar = sc.nextLine().trim();
+                            int pos = buscarPorNombre(nombreABuscar);
+                            if(pos != -1){
+                                System.out.println("Cliente encontrado:");
+                                System.out.println("Clave: " + claves[pos]);
+                                System.out.println("Nombre: " + nombres[pos]);
+                                System.out.println("Tipo de pago: " + tipoPago[pos]);
+                                System.out.println("Total: $" + totalCliente[pos]);
+                            } else {
+                                System.out.println("Cliente no encontrado.");
+                            }
+                            break;
+                        default:
+                            System.out.println("Opción no válida");
+                            System.out.println("");
+                    }
                     System.out.println("");
                     break;
 
                 case 2: // SELECCIONAR OPCIÓN 2
-                banderaPago = false;    
-                System.out.println("====== SERVICIOS DISPONIBLES ======");
+                    if(contClientes >= MAX_CLIENTES){
+                        System.out.println("Se ha alcanzado el límite de clientes registrados ("+MAX_CLIENTES+"). No se puede registrar más clientes.");
+                        System.out.println("");
+                        break;
+                    }
+                    if(nombres[contClientes] == null){
+                        System.out.println("Registre primero un cliente antes de solicitar servicios.");
+                        System.out.println("");
+                        break;
+                    }
+                    System.out.println("====== SERVICIOS DISPONIBLES ======");
                     System.out.println("Cursos: Guitarra, Piano y Batería");
                     System.out.println("Niveles de los cursos: Principiante e Intermedio");
                     System.out.println("Modalidades: Presencial y Virtual");
@@ -304,25 +439,12 @@ class TempoCont {
                     System.out.println("Tipos de pagos: Pago simple, 3 meses de adelantado o pago anual");
                     System.out.println("");
                     
-                    System.out.println("Seleccione el curso:");
-                    System.out.println("1. Guitarra");
-                    System.out.println("2. Piano");
-                    System.out.println("3. Batería");
                     String instrumento = leerInstrumento(); // Variable para el comprobante
                     
-                    System.out.println("Seleccione la modalidad:");
-                    System.out.println("1. Presencial");
-                    System.out.println("2. Virtual");
                     String modalidad = leerModalidad(); // Variable para el comprobante
 
-                    System.out.println("Seleccione el nivel del curso:");
-                    System.out.println("1. Principiante");
-                    System.out.println("2. Intermedio");
                     String nivel = leerNivel(); // Variable para el comprobante
 
-                    System.out.println("Tipo de trámite:");
-                    System.out.println("1. Inscripción");
-                    System.out.println("2. Renovación");
                     String tramite = leerTramite(); // Variable para el comprobante
 
                     //calculo//
@@ -331,22 +453,16 @@ class TempoCont {
 
                     mensualidadTotal = obtenerMensualidad(instrumento, modalidad, nivel);
 
+                    instrumento2Registrado = null;
+                    modalidad2Registrada = null;
+                    nivel2Registrado = null;
                     if (cursos == 2) {
                         System.out.println("--- Datos del segundo curso ---");
-                        System.out.println("Seleccione el curso:");
-                        System.out.println("1. Guitarra");
-                        System.out.println("2. Piano");
-                        System.out.println("3. Batería");
+                        System.out.println("");
                         String instrumento2 = leerInstrumento();
 
-                        System.out.println("Seleccione la modalidad:");
-                        System.out.println("1. Presencial");
-                        System.out.println("2. Virtual");
                         String modalidad2 = leerModalidad();
 
-                        System.out.println("Seleccione el nivel del curso:");
-                        System.out.println("1. Principiante");
-                        System.out.println("2. Intermedio");
                         String nivel2 = leerNivel();
 
                         mensualidadTotal += obtenerMensualidad(instrumento2, modalidad2, nivel2);
@@ -355,35 +471,10 @@ class TempoCont {
                         nivel2Registrado = nivel2;
                     }
                     cursosRegistrados = cursos;
+                    cursosCliente[contClientes] = cursosRegistrados; // Guardar la cantidad de cursos en el arreglo paralelo
 
-
+                    int opcionPago = leerPago(); // Variable para el comprobante
                     
-                    System.out.println("Tipo de pago:");
-                    System.out.println("1. Pago simple");
-                    System.out.println("2. 3 meses por adelantado");
-                    System.out.println("3. Pago anual");
-                    
-                    int opcionPago = 0;
-                    while(banderaPago == false){
-                        opcionPago = sc.nextInt();
-                        sc.nextLine();
-                        switch (opcionPago) {
-                            case 1:
-                                // Cálculos
-                                banderaPago = true;
-                                break;
-                            case 2:
-                                // Cálculos
-                                banderaPago = true;
-                                break;
-                            case 3:
-                                // Cálculos
-                                banderaPago = true;
-                                break;
-                            default:
-                                System.out.println("Opción inválida");
-                        }
-                    }
                     procesarInscripcion(instrumento, modalidad, nivel, tramite, opcionPago);
                     
                     int meses = obtenerMeses(opcionPago);
@@ -395,6 +486,11 @@ class TempoCont {
                     subtotalRegistrado = subtotal;
                     descuentoRegistrado = descuentoTotal;
                     totalRegistrado = total;
+
+                    // Aquí se llama la función para guardar los datos del cliente en los arreglos
+                    // int clave, String inst1, String moda1, String nivel1, String inst2, String moda2, String nivel2, String tramm, int pago, double tot
+                    registrarClientes(claveCliente, instrumentoRegistrado, modalidadRegistrada, nivelRegistrado, instrumento2Registrado, modalidad2Registrada, nivel2Registrado, tramiteRegistrado, pagoRegistrado, totalRegistrado, subtotalRegistrado, descuentoRegistrado);
+                    claveCliente++;
 
                     //temporal//
 
@@ -413,7 +509,25 @@ class TempoCont {
                     break;
 
                 case 3: // SELECCIONAR OPCIÓN 3
-                    imprimirComprobante();
+                    if (nombreRegistrado.length() < 3) {
+                        System.out.println("Falta registrar al cliente (opción 1).");
+                        break;
+                    }
+                    if (!inscripcionRegistrada) {
+                        System.out.println("Falta tramitar un servicio (opción 2).");
+                        break;
+                    }
+                    System.out.println("====== COMPROBANTE ======");
+                    System.out.println("Seleccione la clave del cliente para imprimir su comprobante:");
+                    for(int i = 0; i < contClientes; i++){
+                        System.out.println("Clave: " + claves[i] + ", Nombre: " + nombres[i]);
+                    }
+                    try{
+                        int op = sc.nextInt();
+                        imprimirComprobante(op);
+                    } catch (InputMismatchException e){
+                        System.out.println("Error: Ingrese un número entero.");
+                    }
                     System.out.println("");
                     break;
 
@@ -423,6 +537,12 @@ class TempoCont {
                     banderaPrincipal = true;
                     break;
 
+                case 5: // SOLO PARA CHECAR LOS ARREGLOS PARALELOS
+                    for(int i = 0; i < contClientes; i++){
+                        // Imprime todos los datos de cada cliente ya registrado, si sólo tomó un curso aparecen tres nulls
+                        System.out.println(claves[i]+"-"+nombres[i]+"-"+tipoPago[i]+"-"+trami[i]+"-"+ins1[i]+"-"+mod1[i]+"-"+nv1[i]+"-"+ins2[i]+"-"+mod2[i]+"-"+nv2[i]+"-"+totalCliente[i]+"-");
+                    }
+                    break;
                 default:
                     System.out.println("Opción no válida");
                     System.out.println("");
