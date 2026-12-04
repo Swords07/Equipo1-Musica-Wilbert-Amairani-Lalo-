@@ -138,6 +138,7 @@ class TempoCont {
     static final double DESC_TRES_MESES = 0.15;
     static final double DESC_DOS_CURSOS = 0.20;
     static final double DESC_RENOVACION = 0.20;
+    static final double DESC_ANUAL = 0.25;
         // ---- FUNCIONES DE CÁLCULO ----
 
     // ¿Cuánto cuesta un mes de este curso?
@@ -189,6 +190,9 @@ class TempoCont {
         if (meses == 3) {
             porcentaje += DESC_TRES_MESES;
         }
+        if (meses == 12) {
+        porcentaje += DESC_ANUAL;
+        }
         if (cursos == 2) {
             porcentaje += DESC_DOS_CURSOS;
         }
@@ -230,9 +234,15 @@ class TempoCont {
     }
     static void imprimirComprobante() {
 
-    if (inscripcionRegistrada == false || nombreRegistrado.length() < 3) {
-        System.out.println("No hay datos suficientes para imprimir el comprobante.");
-    } else {
+    if (nombreRegistrado.length() < 3) {
+        System.out.println("Falta registrar al cliente (opción 1).");
+        return;
+    }
+    if (!inscripcionRegistrada) {
+        System.out.println("Falta tramitar un servicio (opción 2).");
+        return;
+    }
+
 
         System.out.println("========== COMPROBANTE TEMPO CONT ==========");
         System.out.println("Cliente: " + nombreRegistrado);
@@ -255,7 +265,6 @@ class TempoCont {
         System.out.println("Total: $" + totalRegistrado);
         System.out.println("============================================");
     }
-}
 	
     public static void main(String[] args) {
         boolean banderaPrincipal = false;
@@ -272,7 +281,7 @@ class TempoCont {
         do{
             mostrarMenu();
             int opcion = sc.nextInt();
-            saltoLinea = sc.nextLine();
+            sc.nextLine();
             
             switch(opcion){
                 case 1: // SELECCIONAR OPCIÓN 1
@@ -357,6 +366,7 @@ class TempoCont {
                     int opcionPago = 0;
                     while(banderaPago == false){
                         opcionPago = sc.nextInt();
+                        sc.nextLine();
                         switch (opcionPago) {
                             case 1:
                                 // Cálculos
