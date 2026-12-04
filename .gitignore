@@ -1,0 +1,11 @@
+# Archivos compilados de Java
+*.class
+
+#Archivos de log
+*.log
+
+#Carpetas comunes de compilación o IDE
+bin/
+out/
+target/
+.vscode/
