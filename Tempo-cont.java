@@ -3,6 +3,7 @@ import java.util.Scanner;
 
 class TempoCont {
     static Scanner sc = new Scanner(System.in); // Scanner global
+    //variables globales
     static String nombreRegistrado = "";
     static String instrumentoRegistrado = "";
     static String modalidadRegistrada = "";
@@ -22,7 +23,7 @@ class TempoCont {
     static void mostrarMenu(){
         System.out.println("TEMPO CONT");
         System.out.println("1. Registrar cliente");
-        System.out.println("2. ver servicios para tramitar");
+        System.out.println("2. Ver servicios para tramitar");
         System.out.println("3. Imprimir comprobante");
         System.out.println("4. Salir");
     } // Función que sólo muestra el menú
@@ -215,8 +216,6 @@ class TempoCont {
     static double calcularTotal(double subtotal, double descuentoTotal){
         return subtotal - descuentoTotal;
     }
-
-    // ===== CAPTURA: cantidad de cursos (para acordar con tu compañero) =====
     static int leerCursos(){
         int cursos = 0;
         // Usamos un ciclo 'for' para dar un límite de intentos (hasta 5 oportunidades)

@@ -28,25 +28,27 @@ class TempoCont {
     } // Función que sólo muestra el menú
 
     static String registrarCliente(){
-        String nombreCliente = sc.nextLine();
-        int largoNombre = nombreCliente.length();
+        String nombreCliente = sc.nextLine().trim();
         //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
                     
-        while(nombreCliente == "" || largoNombre < 3){
-            if(nombreCliente == ""){
+        while(!nombreValido(nombreCliente)){
+            if(nombreCliente.isEmpty()){
                 System.out.println("El campo NO puede estar vacío, intente de nuevo:");
-                nombreCliente = sc.nextLine();
-                largoNombre = nombreCliente.length();
-                //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
-            } else if(largoNombre < 3){
+            } else if (nombreCliente.length() < 3){
                 System.out.println("El campo DEBE tener mínimo 3 letras, intente de nuevo:");
-                nombreCliente = sc.nextLine();
-                largoNombre = nombreCliente.length();
-                //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
-            }
+            } else {
+                System.out.println("Solo se permiten letras");
+            }    
+            nombreCliente = sc.nextLine().trim();
+            //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
+            } 
+            return nombreCliente;
+        } // Función para registrar al cliente
+        static boolean nombreValido(String nombre) {
+            return nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{3,}");
         }
-        return nombreCliente;
-    } // Función para registrar al cliente
+        
+     
 
     static String leerInstrumento(){
         String instrumento = "";
