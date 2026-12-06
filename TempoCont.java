@@ -280,7 +280,36 @@ class TempoCont {
             }
         }
         return -1;
-    } // Función para buscar un cliente por nombre
+    }
+
+    static void mostrarClientesOrdenados(){
+        if (contClientes == 0) {
+            System.out.println("No hay clientes registrados.");
+            return;
+        }
+        // Arreglo de índices
+        int[] orden = new int[contClientes];
+        for (int i = 0; i < contClientes; i++) {
+            orden[i] = i;
+        }
+
+        // Ordenamiento por inserción
+        for (int i = 1; i < contClientes; i++){
+            int actual = orden[i];
+            int j = i - 1;
+            while (j >= 0 && nombres[orden[j]].compareToIgnoreCase(nombres[actual]) > 0) {
+                orden[j + 1] = orden[j];
+                j--;
+            }
+            orden[j + 1] = actual;
+        }
+
+        System.out.println("====== CLIENTES ORDENADOS POR NOMBRE (A-Z) ======");
+        for (int i = 0; i < contClientes; i++) {
+            int pos = orden[i];
+            System.out.println("Clave: " + claves[pos] + "| Nombre: " + nombres[pos] + "| Trámite: " + trami[pos] + "| Total: $" + totalCliente[pos]);
+        }
+    } // Función para mostrar los clientes ordenados por nombre
 
     //modulo proceso principal
     static void procesarInscripcion(int instrumento, int modalidad,
@@ -425,6 +454,7 @@ class TempoCont {
                     System.out.println("====== MENÚ CLIENTES ======");
                     System.out.println("1. Registrar cliente");
                     System.out.println("2. Buscar clientes");
+                    System.out.println("3. Ver clientes ordenados por nombres");
                     int subOp = 0;
                     try{
                         subOp = sc.nextInt();
@@ -471,6 +501,9 @@ class TempoCont {
                             } else {
                                 System.out.println("Cliente no encontrado.");
                             }
+                            break;
+                        case 3:
+                            mostrarClientesOrdenados();
                             break;
                         default:
                             System.out.println("Opción no válida");
