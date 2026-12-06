@@ -56,26 +56,23 @@ class TempoCont {
 
     static String registrarCliente(){
         String nombreCliente = sc.nextLine().trim();
-        //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
-                    
-        while(!nombreValido(nombreCliente)){
-            if(nombreCliente.isEmpty()){
+        String nombreFormateado = nombreCliente.replaceAll("\\s+", " "); // Reemplaza múltiples espacios por uno solo
+        //System.out.println("Nombre: " + nombreCliente); //Confirmar cómo llega el texto a la variable (Debug)
+        int largoNombre = nombreFormateado.length();
+
+        while(nombreFormateado.isEmpty() || largoNombre < 3 || !soloLetras(nombreFormateado)){
+            if(nombreFormateado.isEmpty()){
                 System.out.println("El campo NO puede estar vacío, intente de nuevo:");
-            } else if (nombreCliente.length() < 3){
+            } else if(largoNombre < 3){
                 System.out.println("El campo DEBE tener mínimo 3 letras, intente de nuevo:");
-            } else {
-                System.out.println("Solo se permiten letras");
-            }    
-            nombreCliente = sc.nextLine().trim();
-            //System.out.println(largoNombre); Confirmar el largo del nombre (Debug)
-            } 
-            return nombreCliente;
-        } // Función para registrar al cliente
-        static boolean nombreValido(String nombre) {
-            return nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]{3,}");
+            } else if(!soloLetras(nombreFormateado)){
+                System.out.println("El campo SOLO debe contener letras, acentos y espacios, intente de nuevo:");
+            }
+            nombreFormateado = sc.nextLine().trim();
+            largoNombre = nombreFormateado.length();
         }
-        
-     
+        return nombreFormateado;
+    } // Función para registrar al cliente
 
 
     static String leerInstrumento(){
@@ -209,7 +206,7 @@ class TempoCont {
                 break;
             }
             String nombre = quitarAcentos(nombres[i].toLowerCase());
-            System.out.println("Comparando: " + nombre + " con " + buscado); // Verificar el texto ya convertido de ambas cadenas (Debug)
+            //System.out.println("Comparando: " + nombre + " con " + buscado); // Verificar el texto ya convertido de ambas cadenas (Debug)
             if (nombre.contains(buscado)) {
                 return i;
             }
@@ -328,6 +325,10 @@ class TempoCont {
         return 1; 
     }
     static void imprimirComprobante(int clave) {
+        if (clave < 1 || clave > contClientes) {
+            System.out.println("Clave inválida. No se puede imprimir el comprobante.");
+            return;
+        }
         System.out.println("========== COMPROBANTE TEMPO CONT ==========");
         System.out.println("Cliente: " + nombres[clave - 1]);
         System.out.println("Trámite: " + trami[clave - 1]);
@@ -373,10 +374,6 @@ class TempoCont {
             
             switch(opcion){
                 case 1: // SELECCIONAR OPCIÓN 1
-                    if(contClientes >= MAX_CLIENTES){
-                        System.out.println("Se ha alcanzado el límite de clientes registrados ("+MAX_CLIENTES+"). No se puede registrar más clientes.");
-                        break;
-                    }
                     System.out.println("====== MENÚ CLIENTES ======");
                     System.out.println("1. Registrar cliente");
                     System.out.println("2. Buscar clientes");
@@ -389,6 +386,10 @@ class TempoCont {
                     sc.nextLine();
                     switch(subOp){
                         case 1:
+                            if(contClientes >= MAX_CLIENTES){
+                                System.out.println("Se ha alcanzado el límite de clientes registrados ("+MAX_CLIENTES+"). No se puede registrar más clientes.");
+                                break;
+                            }
                             System.out.println("====== REGISTRAR CLIENTE ======");
                             if(nombres[contClientes] != null){
                                 System.out.println("ATENCIÓN: YA TIENE UN NOMBRE REGISTRADO SIN NINGÚN TRÁMITE REGISTRADO, SE REEMPLAZARÁ EL NOMBRE POR EL QUE INGRESE.");
@@ -408,11 +409,16 @@ class TempoCont {
                             nombreABuscar = sc.nextLine().trim();
                             int pos = buscarPorNombre(nombreABuscar);
                             if(pos != -1){
-                                System.out.println("Cliente encontrado:");
-                                System.out.println("Clave: " + claves[pos]);
-                                System.out.println("Nombre: " + nombres[pos]);
-                                System.out.println("Tipo de pago: " + tipoPago[pos]);
-                                System.out.println("Total: $" + totalCliente[pos]);
+                                if (trami[pos] == null){
+                                    System.out.println("Cliente encontrado, pero no tiene ningún trámite registrado.");
+                                    System.out.println("Nombre: " + nombres[pos]);
+                                } else{
+                                    System.out.println("Cliente encontrado:");
+                                    System.out.println("Clave: " + claves[pos]);
+                                    System.out.println("Nombre: " + nombres[pos]);
+                                    System.out.println("Trámite: " + trami[pos]);
+                                    System.out.println("Total: $" + totalCliente[pos]);
+                                }
                             } else {
                                 System.out.println("Cliente no encontrado.");
                             }
@@ -536,17 +542,17 @@ class TempoCont {
                     break;
 
                 case 4: // SELECCIONAR OPCIÓN 4
-                    System.out.println("Opción 4");
+                    System.out.println("Hasta luego! Gracias por usar Tempo Cont.");
                     System.out.println("");
                     banderaPrincipal = true;
                     break;
 
-                case 5: // SOLO PARA CHECAR LOS ARREGLOS PARALELOS
-                    for(int i = 0; i < contClientes; i++){
-                        // Imprime todos los datos de cada cliente ya registrado, si sólo tomó un curso aparecen tres nulls
-                        System.out.println(claves[i]+"-"+nombres[i]+"-"+tipoPago[i]+"-"+trami[i]+"-"+ins1[i]+"-"+mod1[i]+"-"+nv1[i]+"-"+ins2[i]+"-"+mod2[i]+"-"+nv2[i]+"-"+totalCliente[i]+"-");
-                    }
-                    break;
+                // case 5: // SOLO PARA CHECAR LOS ARREGLOS PARALELOS
+                //     for(int i = 0; i < contClientes; i++){
+                //         // Imprime todos los datos de cada cliente ya registrado, si sólo tomó un curso aparecen tres nulls
+                //         System.out.println(claves[i]+"-"+nombres[i]+"-"+tipoPago[i]+"-"+trami[i]+"-"+ins1[i]+"-"+mod1[i]+"-"+nv1[i]+"-"+ins2[i]+"-"+mod2[i]+"-"+nv2[i]+"-"+totalCliente[i]+"-");
+                //     }
+                //     break;
                 default:
                     System.out.println("Opción no válida");
                     System.out.println("");
