@@ -12,7 +12,7 @@ import java.io.File;
 
 class TempoCont {
     static Scanner sc = new Scanner(System.in);
-    static final int MAX_CLIENTES = 20; // Máximo de clientes temporales
+    static final int MAX_CLIENTES = 10; // Máximo de clientes temporales
     
     static final int GUITARRA = 1, PIANO = 2, BATERIA = 3;
     static final int PRESENCIAL = 1, VIRTUAL = 2;
@@ -59,9 +59,8 @@ class TempoCont {
         System.out.println("1. Clientes");
         System.out.println("2. Ver servicios para tramitar");
         System.out.println("3. Imprimir comprobante");
-        System.out.println("4. Guardar registro en archivo");
-        System.out.println("5. Leer registros del archivo");
-        System.out.println("6. Salir");
+        System.out.println("4. Leer registros del archivo");
+        System.out.println("5. Salir");
     } // Función que sólo muestra el menú
 
     static boolean soloLetras(String texto){
@@ -495,10 +494,10 @@ static void leerRegistros() throws IOException {
         //System.out.println("Cantidad de datos: " + datos.length);
 
         String nombre = datos[0];
-        String instrumento = datos[1];
-        String modalidad = datos[2];
-        String nivel = datos[3];
-        String tramite = datos[4];
+        String instrumento = nombreInstrumento(Integer.parseInt(datos[1]));
+        String modalidad = nombreModalidad(Integer.parseInt(datos[2]));
+        String nivel = nombreNivel(Integer.parseInt(datos[3]));
+        String tramite = nombreTramite(Integer.parseInt(datos[4]));
 
         int pago = Integer.parseInt(datos[5]);
         int cursos = Integer.parseInt(datos[6]);
@@ -516,9 +515,9 @@ static void leerRegistros() throws IOException {
         System.out.println("Cantidad de cursos: " + cursos);
 
         if (cursos == 2) {
-            System.out.println("Segundo instrumento: " + datos[7]);
-            System.out.println("Segunda modalidad: " + datos[8]);
-            System.out.println("Segundo nivel: " + datos[9]);
+            System.out.println("Segundo instrumento: " + nombreInstrumento(Integer.parseInt(datos[7])));
+            System.out.println("Segunda modalidad: " + nombreModalidad(Integer.parseInt(datos[8])));
+            System.out.println("Segundo nivel: " + nombreNivel(Integer.parseInt(datos[9])));
         }
 
         if (pago == 1) {
@@ -534,41 +533,47 @@ static void leerRegistros() throws IOException {
         System.out.println("Total: $" + total);
         System.out.println("================================");
     }
-
     br.close();
 }
 
-    static void cargarRegistrosDelArchivo() throws IOException {
+static void cargarRegistros() throws IOException {
         File archivo = new File("tempocont.txt");
         if (!archivo.exists()) {
             return;
         }
-        contClientes = 0;
-        claveCliente = 1;
+
         BufferedReader br = new BufferedReader(new FileReader(archivo));
         String linea;
-        while ((linea = br.readLine()) != null && contClientes < MAX_CLIENTES) {
-            String[] datos = linea.split(",");
+        contClientes = 0;
+        while (contClientes < MAX_CLIENTES && (linea = br.readLine()) != null) {
+            String[] datos = linea.split(",", -1);
             if (datos.length != 13) {
                 continue;
             }
-            nombres[contClientes] = datos[0];
-            claves[contClientes] = claveCliente;
-            ins1[contClientes] = Integer.parseInt(datos[1]);
-            mod1[contClientes] = Integer.parseInt(datos[2]);
-            nv1[contClientes] = Integer.parseInt(datos[3]);
-            trami[contClientes] = Integer.parseInt(datos[4]);
-            tipoPago[contClientes] = Integer.parseInt(datos[5]);
-            cursosCliente[contClientes] = Integer.parseInt(datos[6]);
-            ins2[contClientes] = Integer.parseInt(datos[7]);
-            mod2[contClientes] = Integer.parseInt(datos[8]);
-            nv2[contClientes] = Integer.parseInt(datos[9]);
-            subCliente[contClientes] = Double.parseDouble(datos[10]);
-            descCliente[contClientes] = Double.parseDouble(datos[11]);
-            totalCliente[contClientes] = Double.parseDouble(datos[12]);
-            contClientes++;
-            claveCliente++;
+            int i = contClientes;
+            try {
+                nombres[i] = datos[0];
+                ins1[i] = Integer.parseInt(datos[1]);
+                mod1[i] = Integer.parseInt(datos[2]);
+                nv1[i] = Integer.parseInt(datos[3]);
+                trami[i] = Integer.parseInt(datos[4]);
+                tipoPago[i] = Integer.parseInt(datos[5]);
+                cursosCliente[i] = Integer.parseInt(datos[6]);
+                ins2[i] = Integer.parseInt(datos[7]);
+                mod2[i] = Integer.parseInt(datos[8]);
+                nv2[i] = Integer.parseInt(datos[9]);
+                subCliente[i] = Double.parseDouble(datos[10]);
+                descCliente[i] = Double.parseDouble(datos[11]);
+                totalCliente[i] = Double.parseDouble(datos[12]);
+                claves[i] = i + 1;
+                contClientes++;
+            } catch (NumberFormatException e) {
+                nombres[i] = null;
+                System.out.println("Registro con formato incorrecto.");
+            }
         }
+
+        claveCliente = contClientes + 1;
         br.close();
     }
 
@@ -632,7 +637,7 @@ static void leerRegistros() throws IOException {
         }
         System.out.println("");
     }
-    static void tramitarServicios() {
+    static void tramitarServicios() throws IOException {
         int cursos = 1;
         double mensualidadTotal = 0;
         double subtotal = 0;
@@ -695,9 +700,23 @@ static void leerRegistros() throws IOException {
         registrarClientes(claveCliente, instrumentoRegistrado, modalidadRegistrada, nivelRegistrado, instrumento2Registrado, modalidad2Registrada, nivel2Registrado, tramiteRegistrado, pagoRegistrado, totalRegistrado, subtotalRegistrado, descuentoRegistrado);
         claveCliente++;
 
+        nombreRegistrado = nombres[contClientes - 1];
+
         System.out.println("Subtotal: " + subtotal);
         System.out.println("Descuento: " + descuentoTotal);
         System.out.println("Total: " + total);
+
+        System.out.println("Desea guardar el registro en un archivo de texto? (s/n)");
+        String respuesta = sc.nextLine().trim().toLowerCase();
+        while (!respuesta.equals("s") && !respuesta.equals("n")) {
+            System.out.println("Respuesta inválida. Ingrese s ó n");
+            respuesta = sc.nextLine().trim().toLowerCase();
+        }
+        if (respuesta.equals("s")) {
+            guardarRegistros();
+        } else {
+            System.out.println("Registro no guardado en archivo");
+        }
         System.out.println("");
     }
     
@@ -723,7 +742,7 @@ static void leerRegistros() throws IOException {
 
     public static void main(String[] args) throws IOException {
     boolean banderaPrincipal = false;
-    cargarRegistrosDelArchivo();
+    cargarRegistros();
     int opcion = 0;
     do{
         mostrarMenu();
@@ -745,14 +764,10 @@ static void leerRegistros() throws IOException {
                 gestionarComprobante();
                 break;
             case 4:
-                guardarRegistros();
-                System.out.println("");
-                break;
-            case 5:
                 leerRegistros();
                 System.out.println("");
                 break;
-            case 6:
+            case 5:
                 System.out.println("Hasta luego! Gracias por usar Tempo Cont.");
                 System.out.println("");
                 banderaPrincipal = true;
