@@ -3,6 +3,12 @@ import java.util.Scanner;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.util.InputMismatchException;
+import java.io.PrintWriter;
+import java.io.FileWriter;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.File;
 
 class TempoCont {
     static Scanner sc = new Scanner(System.in);
@@ -45,7 +51,9 @@ class TempoCont {
         System.out.println("1. Clientes");
         System.out.println("2. Ver servicios para tramitar");
         System.out.println("3. Imprimir comprobante");
-        System.out.println("4. Salir");
+        System.out.println("4. Guardar registro en archivo");
+        System.out.println("5. Leer registros del archivo");
+        System.out.println("6. Salir");
     } // Función que sólo muestra el menú
 
     static boolean soloLetras(String texto){
@@ -351,8 +359,106 @@ class TempoCont {
         System.out.println("Total: $" + totalCliente[clave - 1]);
         System.out.println("============================================");
     }
+
+    static void guardarRegistros() throws IOException {
+
+    if (inscripcionRegistrada == false || nombreRegistrado.isEmpty()) {
+        System.out.println("No hay registros para guardar.");
+        return;
+    }
+
+    PrintWriter pw = new PrintWriter(
+        new FileWriter("tempocont.txt", true));
+
+    pw.println(nombreRegistrado + "," +
+               instrumentoRegistrado + "," +
+               modalidadRegistrada + "," +
+               nivelRegistrado + "," +
+               tramiteRegistrado + "," +
+               pagoRegistrado + "," +
+               cursosRegistrados + "," +
+               instrumento2Registrado + "," +
+               modalidad2Registrada + "," +
+               nivel2Registrado + "," +
+               subtotalRegistrado + "," +
+               descuentoRegistrado + "," +
+               totalRegistrado);
+
+    pw.close();
+
+    System.out.println("Registro guardado correctamente");
+}
+
+static void leerRegistros() throws IOException {
+
+    File archivo = new File("tempocont.txt");
+
+    if (!archivo.exists()) {
+        System.out.println("No existen registros guardados");
+        return;
+    }
+
+    BufferedReader br = new BufferedReader(
+        new FileReader("tempocont.txt"));
+
+    String linea;
+
+    while ((linea = br.readLine()) != null) {
+
+        String[] datos = linea.split(",");
+        if (datos.length != 13) {
+            System.out.println("Registro con formato incorrecto");
+            continue;
+        }
+        //agrego temporalmente para corregir error
+        //System.out.println("Linea leida: " + linea);
+        //System.out.println("Cantidad de datos: " + datos.length);
+
+        String nombre = datos[0];
+        String instrumento = datos[1];
+        String modalidad = datos[2];
+        String nivel = datos[3];
+        String tramite = datos[4];
+
+        int pago = Integer.parseInt(datos[5]);
+        int cursos = Integer.parseInt(datos[6]);
+
+        double subtotal = Double.parseDouble(datos[10]);
+        double descuento = Double.parseDouble(datos[11]);
+        double total = Double.parseDouble(datos[12]);
+
+        System.out.println("====== REGISTRO TEMPO CONT ======");
+        System.out.println("Cliente: " + nombre);
+        System.out.println("Instrumento: " + instrumento);
+        System.out.println("Modalidad: " + modalidad);
+        System.out.println("Nivel: " + nivel);
+        System.out.println("Trámite: " + tramite);
+        System.out.println("Cantidad de cursos: " + cursos);
+
+        if (cursos == 2) {
+            System.out.println("Segundo instrumento: " + datos[7]);
+            System.out.println("Segunda modalidad: " + datos[8]);
+            System.out.println("Segundo nivel: " + datos[9]);
+        }
+
+        if (pago == 1) {
+            System.out.println("Pago: Simple");
+        } else if (pago == 2) {
+            System.out.println("Pago: 3 meses por adelantado");
+        } else if (pago == 3) {
+            System.out.println("Pago: Anual");
+        }
+
+        System.out.println("Subtotal: $" + subtotal);
+        System.out.println("Descuento: $" + descuento);
+        System.out.println("Total: $" + total);
+        System.out.println("================================");
+    }
+
+    br.close();
+}
 	
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         boolean banderaPrincipal = false;
                 // cálculo
         int cursos = 1;
@@ -541,7 +647,17 @@ class TempoCont {
                     System.out.println("");
                     break;
 
-                case 4: // SELECCIONAR OPCIÓN 4
+                case 4:
+                    guardarRegistros();
+                    System.out.println("");
+                    break;
+
+                case 5:
+                    leerRegistros();
+                    System.out.println("");
+                    break;
+
+                case 6: // SELECCIONAR OPCIÓN 4
                     System.out.println("Hasta luego! Gracias por usar Tempo Cont.");
                     System.out.println("");
                     banderaPrincipal = true;
