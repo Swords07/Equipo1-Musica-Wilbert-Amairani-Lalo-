@@ -29,7 +29,7 @@ class TempoCont {
     static double subtotalRegistrado = 0;
     static double descuentoRegistrado = 0;
     static double totalRegistrado = 0;
-
+    
     static  int[] claves = new int[MAX_CLIENTES];
     static  String[] nombres = new String[MAX_CLIENTES];
     static  int[] ins1 = new int[MAX_CLIENTES];
@@ -103,7 +103,6 @@ class TempoCont {
         return instrumento;
     } // Función para seleccionar el instrumento
             
-
     static int leerModalidad(){
         System.out.println("Seleccione la modalidad:");
         System.out.println("1. Presencial");
@@ -307,7 +306,7 @@ class TempoCont {
         System.out.println("====== CLIENTES ORDENADOS POR NOMBRE (A-Z) ======");
         for (int i = 0; i < contClientes; i++) {
             int pos = orden[i];
-            System.out.println("Clave: " + claves[pos] + "| Nombre: " + nombres[pos] + "| Trámite: " + trami[pos] + "| Total: $" + totalCliente[pos]);
+          System.out.println("Clave: " + claves[pos] + "| Nombre: " + nombres[pos] + "| Trámite: " + nombreTramite(trami[pos]) + "| Total: $" + totalCliente[pos]);
         }
     } // Función para mostrar los clientes ordenados por nombre
 
@@ -409,12 +408,13 @@ class TempoCont {
             System.out.println("Clave inválida. No se puede imprimir el comprobante.");
             return;
         }
+        int c = clave - 1;
         System.out.println("========== COMPROBANTE TEMPO CONT ==========");
-        System.out.println("Cliente: " + nombres[clave - 1]);
-        System.out.println("Trámite: " + trami[clave - 1]);
-        System.out.println("Curso 1: " + ins1[clave - 1] + " - " + mod1[clave - 1] + " - " + nv1[clave - 1]);    
-        if (cursosCliente[clave - 1] == 2) {
-            System.out.println("Curso 2: " + ins2[clave - 1] + " - " + mod2[clave - 1] + " - " + nv2[clave - 1]);       
+        System.out.println("Cliente: " + nombres[c]);
+        System.out.println("Trámite: " + nombreTramite(trami[c]));
+        System.out.println("Curso 1: " + nombreInstrumento(ins1[c]) + " - " + nombreModalidad(mod1[c]) + " - " + nombreNivel(nv1[c]));
+        if (cursosCliente[c] == 2) {
+        System.out.println("Curso 2: " + nombreInstrumento(ins2[c]) + " - " + nombreModalidad(mod2[c]) + " - " + nombreNivel(nv2[c]));
         }
         System.out.println("Cantidad: " + cursosCliente[clave - 1] + " curso(s)");
         System.out.print("Tipo de pago: ");
@@ -495,7 +495,7 @@ class TempoCont {
                                     System.out.println("Cliente encontrado:");
                                     System.out.println("Clave: " + claves[pos]);
                                     System.out.println("Nombre: " + nombres[pos]);
-                                    System.out.println("Trámite: " + trami[pos]);
+                                    System.out.println("Trámite: " + nombreTramite(trami[pos]));
                                     System.out.println("Total: $" + totalCliente[pos]);
                                 }
                             } else {
@@ -566,7 +566,9 @@ class TempoCont {
                     subtotalRegistrado = subtotal;
                     descuentoRegistrado = descuentoTotal;
                     totalRegistrado = total;
-                    
+
+                    // Aquí se llama la función para guardar los datos del cliente en los arreglos
+                    // int clave, String inst1, String moda1, String nivel1, String inst2, String moda2, String nivel2, String tramm, int pago, double tot
                     registrarClientes(claveCliente, instrumentoRegistrado, modalidadRegistrada, nivelRegistrado, instrumento2Registrado, modalidad2Registrada, nivel2Registrado, tramiteRegistrado, pagoRegistrado, totalRegistrado, subtotalRegistrado, descuentoRegistrado);
                     claveCliente++;
 
